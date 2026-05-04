@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>repido clone</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+    <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+    <div class="main">
+
+        <div class="container">
+            <h2> Rapido Clone</h2>
+
+            <input type="text" id="pickup" placeholder="Pickup Location">
+            <input type="text" id="drop" placeholder="Drop Location">
+
+            <div class="vehicle">
+                <button id="bikeBtn" onclick="selectVehicle('bike')" >Bike</button>
+                <button id="autoBtn" onclick="selectVehicle('auto')">Auto</button>
+            </div>
+
+            <h3 id="fare">Fare: ₹0</h3>
+
+            <button class="book" onclick="bookRide()">Book Ride</button>
+
+
+
+        </div>
+
+
+        <div id="map"></div>
+
+        <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+    let map = L.map('map').setView([23.2599, 77.4126], 13);
+// let pickupMarker, dropMarker, routeLine;
+
+// L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+// let vehicleType = "";
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution:'© OpenStreetMap'
+}).addTo(map);
+let vehicleType = "";
+let pickupMarker;
+let dropMarker;
+
+navigator.geolocation.getCurrentPosition(position => {
+
+    let lat = position.coords.latitude;
+    let lng = position.coords.longitude;
+
+    map.setView([lat, lng], 15);
+
+    L.marker([lat, lng])
+    .addTo(map)
+    .bindPopup("You are here")
+    .openPopup();
+
+});
+
+function selectVehicle(type) {
+    vehicleType = type;
+
+    document.getElementById("bikeBtn").classList.remove("active");
+    document.getElementById("autoBtn").classList.remove("active");
+
+    if(type === "bike") {
+        document.getElementById("bikeBtn").classList.add("active");
+    } else {
+        document.getElementById("autoBtn").classList.add("active");
+    }
+
+    calculateFare();
+}
+function calculateFare() {
+    let distance = Math.floor(Math.random() * 8) + 2;
+    let fare = 0;
+
+    if(vehicleType === "bike") fare = 8 * distance;
+    if(vehicleType === "auto") fare = 15 * distance;
+
+    document.getElementById("fare").innerText = "Fare: ₹" + fare;
+}
+function bookRide() {
+    let pickup = document.getElementById("pickup").value;
+    let drop = document.getElementById("drop").value;
+
+    if(!pickup || !drop || !vehicleType) {
+        alert("Fill all details!");
+        return;
+    }
+     if(pickupMarker){
+        map.removeLayer(pickupMarker);
+    }
+
+    if(dropMarker){
+        map.removeLayer(dropMarker);
+    }
+     let pickupLat =
+    23.2599 + (Math.random()/100);
+
+    let pickupLng =
+    77.4126 + (Math.random()/100);
+
+    let dropLat =
+    23.2599 + (Math.random()/100);
+
+    let dropLng =
+    77.4126 + (Math.random()/100);
+
+     pickupMarker = L.marker([pickupLat,pickupLng])
+    .addTo(map)
+    .bindPopup("Pickup Location")
+    .openPopup();
+
+    dropMarker = L.marker([dropLat,dropLng])
+    .addTo(map)
+    .bindPopup("Drop Location");
+
+    let group = new L.featureGroup([
+        pickupMarker,
+        dropMarker
+    ]);
+
+    map.fitBounds(group.getBounds());
+
+    alert(
+        "Ride Booked Successfully!\n\n" +
+        "Pickup: " + pickup + "\n" +
+        "Drop: " + drop + "\n" +
+        "Vehicle: " + vehicleType
+    );
+
+}
+</script>
+
+    </div>
+</body>
+
+</html>
